@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card card-custom p-4 bg-white">
+    <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-check-fill me-2 text-primary"></i>Kesimpulan & Evaluasi Studi Kasus</h5>
+    
+    <div class="p-3 bg-light rounded border-start border-primary border-4 mb-3">
+        <h6><i class="bi bi-activity text-primary me-2"></i>Kinerja Klasifikasi Model</h6>
+        <p class="mb-0 text-muted">Sistem klasifikasi Naive Bayes berhasil dilatih secara natural dengan perolehan tingkat akurasi sebesar <strong>{{ metrics.accuracy }}%</strong>, dengan nilai keseimbangan F1-Score sebesar <strong>{{ metrics.f1 }}%</strong> dari total <strong>{{ metrics.total_test }}</strong> sampel data pengujian.</p>
+    </div>
+
+    <div class="p-3 bg-light rounded border-start border-success border-4 mb-3">
+        <h6><i class="bi bi-chat-heart text-success me-2"></i>Kondisi Kepuasan Pelanggan Hotel</h6>
+        <p class="mb-0 text-muted">Berdasarkan data yang terkumpul, ulasan berlabel <strong>Positif ({{ metrics.dist_pos }} data)</strong> mendominasi secara signifikan dibanding ulasan <strong>Negatif ({{ metrics.dist_neg }} data)</strong>. Hal ini membuktikan bahwa kualitas pelayanan kamar, kebersihan, dan kenyamanan strategis Hotel Hermes Palace dinilai sangat baik oleh mayoritas pengunjung.</p>
+    </div>
+
+    <div class="p-3 bg-light rounded border-start border-secondary border-4">
+        <h6><i class="bi bi-exclamation-triangle text-secondary me-2"></i>Rekomendasi Operasional Manajemen</h6>
+        <p class="mb-0 text-muted">Terdapat sebanyak <strong>{{ metrics.total_bintang }}</strong> pengguna yang hanya memberikan nilai rating bintang langsung tanpa menyertakan pesan tekstual. Disarankan bagi tim manajemen untuk memberikan respons balik interaktif atau kuisioner mini terarah guna mengonversi ulasan tanpa teks tersebut menjadi masukan tertulis yang konkret.</p>
+    </div>
+</div>
+{% endblock %}

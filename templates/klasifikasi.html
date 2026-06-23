@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card card-custom p-4 bg-white mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Uji Klasifikasi Sentimen Baru</h5>
+    <p class="text-muted">Masukkan ulasan baru di bawah ini untuk melihat bagaimana kecerdasan buatan NLP mengategorikan ulasan secara langsung.</p>
+    
+    <div class="mb-3">
+        <label for="inputReview" class="form-label fw-semibold">Teks Ulasan Pengunjung:</label>
+        <textarea class="form-control" id="inputReview" rows="4" placeholder="Ketikkan teks ulasan di sini..."></textarea>
+    </div>
+    <button class="btn btn-primary px-4 py-2" onclick="prosesSentimen()"><i class="bi bi-lightning-charge me-1"></i> Analisis Sentimen</button>
+
+    <div class="mt-4 p-3 border rounded bg-light d-none" id="resultArea">
+        <h6 class="fw-bold">Hasil Analisis Sentimen:</h6>
+        <div class="d-flex align-items-center mb-2">
+            <span class="fs-5 fw-bold me-3">Kategori Hasil:</span>
+            <span id="labelSentimen" class="badge p-2 fs-6"></span>
+        </div>
+        <hr>
+        <p class="mb-1 text-muted small"><strong>Case Folding:</strong> <span id="logCase"></span></p>
+        <p class="mb-1 text-muted small"><strong>Filtering (Stopwords):</strong> <span id="logStop"></span></p>
+        <p class="mb-0 text-muted small"><strong>Stemming (Sastrawi):</strong> <span id="logStem"></span></p>
+    </div>
+</div>
+
+<div class="card card-custom p-4 bg-white">
+    <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-info-circle me-2"></i>Panduan & Contoh Teks Klasifikasi</h5>
+    <p class="text-muted">Gunakan contoh kalimat di bawah ini untuk menguji performa pemisahan logika kelas sentimen sistem:</p>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="p-3 border rounded bg-light border-success border-2">
+                <span class="badge badge-positif mb-2">Contoh Positif</span>
+                <p class="small mb-0 italic">"{{ contoh.positif }}"</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 border rounded bg-light border-warning border-2">
+                <span class="badge badge-netral mb-2">Contoh Netral</span>
+                <p class="small mb-0">"{{ contoh.netral }}"</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 border rounded bg-light border-danger border-2">
+                <span class="badge badge-negatif mb-2">Contoh Negatif</span>
+                <p class="small mb-0">"{{ contoh.negatif }}"</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function prosesSentimen() {
+    const textVal = document.getElementById('inputReview').value;
+    if(!textVal) return alert('Silakan masukkan teks terlebih dahulu!');
+    
+    fetch('/predict_api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: textVal })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === 'success') {
+            document.getElementById('resultArea').classList.remove('d-none');
+            const labelEl = document.getElementById('labelSentimen');
+            labelEl.innerText = data.sentiment;
+            
+            labelEl.className = "badge p-2 fs-6 ";
+            if(data.sentiment === 'POSITIF') labelEl.classList.add('badge-positif');
+            else if(data.sentiment === 'NEGATIF') labelEl.classList.add('badge-negatif');
+            else labelEl.classList.add('badge-netral');
+            
+            document.getElementById('logCase').innerText = data.log_case;
+            document.getElementById('logStop').innerText = data.log_stop;
+            document.getElementById('logStem').innerText = data.log_stem;
+        }
+    });
+}
+</script>
+{% endblock %}

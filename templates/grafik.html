@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="mb-4">
+    <h4 class="fw-bold text-dark">Laporan Analitik Visual</h4>
+    <p class="text-muted">Visualisasi distribusi sentimen pengunjung berdasarkan klasifikasi model Machine Learning.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card card-custom p-4 h-100">
+            <h6 class="fw-bold text-secondary mb-4 text-uppercase"><i class="bi bi-pie-chart-fill me-2 text-primary"></i>Proporsi Sentimen Keseluruhan</h6>
+            <div class="d-flex justify-content-center align-items-center" style="height: 300px; position: relative;">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card card-custom p-4 h-100">
+            <h6 class="fw-bold text-secondary mb-4 text-uppercase"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Volume Data per Kategori</h6>
+            <div class="d-flex justify-content-center align-items-center" style="height: 300px; position: relative;">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Konversi data dari Flask (Jinja2) ke JavaScript dengan Number("") menghindari linter error
+    const pos = Number("{{ metrics.dist_pos if metrics else 0 }}");
+    const neu = Number("{{ metrics.dist_neu if metrics else 0 }}");
+    const neg = Number("{{ metrics.dist_neg if metrics else 0 }}");
+    const bintang = Number("{{ metrics.total_bintang if metrics else 0 }}");
+
+    const ctxPie = document.getElementById('pieChart').getContext('2d');
+    const ctxBar = document.getElementById('barChart').getContext('2d');
+    
+    // Warna Profesional: Hijau lembut, Kuning/Orange, Merah pudar, Abu-abu
+    const chartColors = ['#10b981', '#f59e0b', '#ef4444', '#64748b'];
+
+    // Konfigurasi Doughnut Chart
+    new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: ['Positif', 'Netral', 'Negatif', 'Tanpa Teks (Bintang)'],
+            datasets: [{
+                data: [pos, neu, neg, bintang],
+                backgroundColor: chartColors,
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 20, font: { family: 'Inter' } } }
+            }
+        }
+    });
+
+    // Konfigurasi Bar Chart
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: ['Ulasan Positif', 'Ulasan Netral', 'Ulasan Negatif', 'Hanya Bintang'],
+            datasets: [{
+                label: 'Jumlah Responden',
+                data: [pos, neu, neg, bintang],
+                backgroundColor: chartColors,
+                borderRadius: 6, // Ujung bar tumpul ala UI modern
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false } // Sembunyikan legend untuk bar chart
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9' },
+                    ticks: { font: { family: 'Inter' } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Inter', weight: '500' } }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

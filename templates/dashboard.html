@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4">
+    <h5 class="fw-bold text-dark">Parameter Evaluasi Model</h5>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card card-custom p-4 border-start border-primary border-4 h-100">
+            <p class="text-muted small fw-bold text-uppercase mb-1">Akurasi</p>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.accuracy }}%</h3>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card card-custom p-4 border-start border-success border-4 h-100">
+            <p class="text-muted small fw-bold text-uppercase mb-1">Presisi</p>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.precision }}%</h3>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card card-custom p-4 border-start border-info border-4 h-100">
+            <p class="text-muted small fw-bold text-uppercase mb-1">Recall</p>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.recall }}%</h3>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card card-custom p-4 border-start border-warning border-4 h-100">
+            <p class="text-muted small fw-bold text-uppercase mb-1">F1-Score</p>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.f1 }}%</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-custom p-4 h-100">
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-4">Confusion Matrix (3 Kelas)</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered text-center align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th rowspan="2" class="align-middle border-end border-bottom-0">Aktual</th>
+                            <th colspan="3" class="border-bottom">Prediksi Model</th>
+                        </tr>
+                        <tr>
+                            <th class="text-danger">Negatif</th>
+                            <th class="text-secondary">Netral</th>
+                            <th class="text-success">Positif</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if cm %}
+                        <tr>
+                            <th class="bg-light text-danger text-start border-end">Negatif</th>
+                            <td class="bg-primary text-white fw-bold fs-5">{{ cm[0][0] }}</td>
+                            <td class="text-muted">{{ cm[0][1] }}</td>
+                            <td class="text-muted">{{ cm[0][2] }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light text-secondary text-start border-end">Netral</th>
+                            <td class="text-muted">{{ cm[1][0] }}</td>
+                            <td class="bg-primary text-white fw-bold fs-5">{{ cm[1][1] }}</td>
+                            <td class="text-muted">{{ cm[1][2] }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light text-success text-start border-end">Positif</th>
+                            <td class="text-muted">{{ cm[2][0] }}</td>
+                            <td class="text-muted">{{ cm[2][1] }}</td>
+                            <td class="bg-primary text-white fw-bold fs-5">{{ cm[2][2] }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted small mt-2">Total Data Uji (Testing): {{ metrics.total_test }} Ulasan (20% Dataset).</p>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card card-custom p-4 h-100">
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-4">Distribusi Label Sentimen Dataset</h5>
+            <div class="d-flex justify-content-center align-items-center" style="height: 250px;">
+                <canvas id="sentimentChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Menggunakan Number("") untuk menghilangkan garis merah di VS Code seperti sebelumnya
+    const pos = Number("{{ metrics.dist_pos }}");
+    const neu = Number("{{ metrics.dist_neu }}");
+    const neg = Number("{{ metrics.dist_neg }}");
+    
+    const ctx = document.getElementById('sentimentChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Positif', 'Netral', 'Negatif'],
+            datasets: [{
+                data: [pos, neu, neg],
+                backgroundColor: ['#198754', '#6c757d', '#dc3545'], // Warna Bootstrap (Hijau, Abu, Merah)
+                borderWidth: 0
+            }]
+        },
+        options: { 
+            cutout: '70%', 
+            plugins: { legend: { position: 'bottom' } },
+            maintainAspectRatio: false
+        }
+    });
+</script>
+{% endblock %}

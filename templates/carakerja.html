@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card card-custom p-4 bg-white">
+    <h5 class="fw-bold mb-4"><i class="bi bi-cpu-fill me-2 text-primary"></i>Arsitektur Alur Kerja Sistem NLP</h5>
+    
+    <div class="row align-items-center">
+        <div class="col-md-4 text-center bg-light p-3 rounded mb-3">
+            <div class="badge bg-dark rounded-circle p-3 mb-2">1</div>
+            <h6>Data Ingestion & Cleaning</h6>
+            <p class="small text-muted mb-0">Membaca file ulasan mentah CSV, memotong tag bot metadata Google Maps, dan memisahkan respon tanpa catatan teks.</p>
+        </div>
+        <div class="col-md-4 text-center bg-light p-3 rounded mb-3">
+            <div class="badge bg-dark rounded-circle p-3 mb-2">2</div>
+            <h6>Rule-Based Pre-Labeling</h6>
+            <p class="small text-muted mb-0">Mengelompokkan data teks murni secara objektif ke dalam korpus Positif, Netral, dan Negatif berdasarkan bobot kata kunci.</p>
+        </div>
+        <div class="col-md-4 text-center bg-light p-3 rounded mb-3">
+            <div class="badge bg-dark rounded-circle p-3 mb-2">3</div>
+            <h6>Sastrawi Text Preprocessing</h6>
+            <p class="small text-muted mb-0">Melakukan proses Case Folding, pembuangan simbol non-huruf, eliminasi Stopwords umum, serta Stemming kata dasar.</p>
+        </div>
+    </div>
+    
+    <div class="row align-items-center mt-3">
+        <div class="col-md-6 text-center bg-light p-3 rounded mb-3">
+            <div class="badge bg-dark rounded-circle p-3 mb-2">4</div>
+            <h6>TF-IDF Vectorization</h6>
+            <p class="small text-muted mb-0">Mengonversi larik string tekstual menjadi matriks pembobotan numerik berdasarkan frekuensi kemunculan kata kunci unik.</p>
+        </div>
+        <div class="col-md-6 text-center bg-light p-3 rounded mb-3">
+            <div class="badge bg-dark rounded-circle p-3 mb-2">5</div>
+            <h6>Multinomial Naive Bayes Classifier</h6>
+            <p class="small text-muted mb-0">Melatih model probabilitas bersyarat dengan pembagian porsi uji 80:20 tanpa metode oversampling artifisial.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
